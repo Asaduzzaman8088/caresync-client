@@ -59,9 +59,10 @@ This repository is the Next.js client. The Express + MongoDB API lives in the si
 
 ## Live URL & Repository
 
-- **Live URL**: not deployed yet. Local development runs at [http://localhost:3000](http://localhost:3000).
-- **Client repository URL**: not published yet; add the remote URL here when the repository is pushed.
-- **Server repository**: [`caresync-server`](../caresync-server) (see its README for API architecture, database structure, and endpoint documentation).
+- **Live URL**: [https://caresync-client-peach.vercel.app](https://caresync-client-peach.vercel.app)
+- **Live API URL**: [https://caresync-server-delta.vercel.app/api](https://caresync-server-delta.vercel.app/api)
+- **Client repository URL**: [https://github.com/Asaduzzaman8088/caresync-client](https://github.com/Asaduzzaman8088/caresync-client)
+- **Server repository**: [`caresync-server`](https://github.com/Asaduzzaman8088/caresync-server) (see its README for API architecture, database structure, and endpoint documentation).
 
 ## Screenshots
 
