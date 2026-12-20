@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-50: #f2f7fa;
+  --color-navy-100: #e4eef4;
+  --color-navy-200: #c6dbe7;
+  --color-navy-300: #9bbfd2;
+  --color-navy-400: #6298b4;
+  --color-navy-500: #3b7896;
+  --color-navy-600: #285d79;
+  --color-navy-700: #1d4962;
+  --color-navy-800: #123a52;
+  --color-navy-900: #0b2b43;
+  --color-navy-950: #061b2c;
+
+  --color-brand-50: #eefbfa;
+  --color-brand-100: #d5f5f3;
+  --color-brand-200: #afebe8;
+  --color-brand-300: #7bdbd8;
+  --color-brand-400: #45c2c1;
+  --color-brand-500: #1fa5a5;
+  --color-brand-600: #11888a;
+  --color-brand-700: #0d6c70;
+  --color-brand-800: #0f5659;
+  --color-brand-900: #10484b;
+
+  --color-mint-50: #f1fbf5;
+  --color-mint-100: #def6e8;
+  --color-mint-200: #bfecd4;
+  --color-mint-300: #8eddb5;
+  --color-mint-400: #57c691;
+  --color-mint-500: #2fae74;
+  --color-mint-600: #218c5d;
+  --color-mint-700: #1c704c;
+  --color-mint-800: #195a3e;
+  --color-mint-900: #164a35;
+
+  --shadow-soft: 0 20px 55px -30px rgba(7, 36, 56, 0.35);
+  --shadow-card: 0 10px 35px -22px rgba(7, 36, 56, 0.28);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer base {
+  * {
+    border-color: #e3edf0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #f7fafb;
+    color: #0b2b43;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: #afebe8;
+    color: #061b2c;
+  }
+}
+
+@layer utilities {
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-float-slow {
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .animate-fade-up {
+    animation: fade-up 0.6s ease-out both;
+  }
+
+  .pulse-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: currentColor;
+    animation: pulse-ring 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+    z-index: -1;
+  }
+
+  .bg-grid-soft {
+    background-image:
+      linear-gradient(to right, rgba(11, 43, 67, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11, 43, 67, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+  }
+}
