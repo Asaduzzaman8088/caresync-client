@@ -40,6 +40,7 @@ interface RegisterInput {
   password: string;
   role: "User" | "Operator";
   phone?: string;
+  image?: string;
 }
 
 interface AuthContextValue {

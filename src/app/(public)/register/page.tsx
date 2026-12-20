@@ -25,6 +25,7 @@ function RegisterForm() {
     name: "",
     email: "",
     phone: "",
+    image: "",
     password: "",
     confirmPassword: "",
   });
@@ -38,8 +39,12 @@ function RegisterForm() {
       setError("Enter your full name (at least 2 characters).");
       return;
     }
-    if (form.password.length < 8) {
-      setError("Password must be at least 8 characters.");
+    if (form.password.length < 6) {
+      setError("Password must be at least 6 characters.");
+      return;
+    }
+    if (!/[A-Z]/.test(form.password) || !/[a-z]/.test(form.password)) {
+      setError("Password must include at least one uppercase and one lowercase letter.");
       return;
     }
     if (form.password !== form.confirmPassword) {
@@ -54,6 +59,7 @@ function RegisterForm() {
         password: form.password,
         role,
         phone: form.phone.trim() || undefined,
+        image: form.image.trim() || undefined,
       });
       toast.success(
         role === "Operator"
@@ -204,11 +210,11 @@ function RegisterForm() {
                   id="register-password"
                   type="password"
                   autoComplete="new-password"
-                  placeholder="At least 8 characters"
+                  placeholder="Min 6 chars, 1 upper & 1 lower"
                   value={form.password}
                   onChange={(event) => setForm({ ...form, password: event.target.value })}
                   required
-                  minLength={8}
+                  minLength={6}
                 />
               </div>
               <div className="space-y-2">
@@ -221,7 +227,7 @@ function RegisterForm() {
                   value={form.confirmPassword}
                   onChange={(event) => setForm({ ...form, confirmPassword: event.target.value })}
                   required
-                  minLength={8}
+                  minLength={6}
                 />
                 <FieldError>
                   {form.confirmPassword && form.password !== form.confirmPassword
@@ -229,6 +235,17 @@ function RegisterForm() {
                     : ""}
                 </FieldError>
               </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="register-image">Profile image URL (optional)</Label>
+              <Input
+                id="register-image"
+                type="url"
+                placeholder="https://example.com/avatar.jpg"
+                value={form.image}
+                onChange={(event) => setForm({ ...form, image: event.target.value })}
+                maxLength={500}
+              />
             </div>
             <FieldError>{error}</FieldError>
             <Button type="submit" variant="brand" className="w-full" disabled={submitting}>
