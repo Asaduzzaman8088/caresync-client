@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-navy-50: #f2f7fa;
   --color-navy-100: #e4eef4;
@@ -92,6 +94,37 @@
     color: #0b2b43;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .dark body {
+    background-color: #061b2c;
+    color: #e4eef4;
+  }
+
+  .dark header,
+  .dark footer,
+  .dark .bg-white,
+  .dark .bg-white\/85 {
+    background-color: #0b2b43;
+    border-color: #1d4962;
+    color: #e4eef4;
+  }
+
+  .dark .text-navy-900,
+  .dark .text-navy-800,
+  .dark .text-navy-700 {
+    color: #f2f7fa;
+  }
+
+  .dark .text-slate-600,
+  .dark .text-slate-500 {
+    color: #9bbfd2;
+  }
+
+  .dark .border-navy-100,
+  .dark .border-navy-200 {
+    border-color: #1d4962;
   }
 
   ::selection {

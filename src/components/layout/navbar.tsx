@@ -3,16 +3,22 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
+  CalendarDays,
+  ChevronDown,
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
   Settings,
   Sparkles,
+  Sun,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/providers/auth-provider";
+import { useTheme } from "@/providers/theme-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,10 +35,24 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const { user, loading, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+
+  const queueHref =
+    user?.role === "Admin"
+      ? "/dashboard/admin?tab=doctors"
+      : user?.role === "Operator"
+        ? "/dashboard/operator?tab=patients"
+        : "/dashboard/patient?tab=appointments";
+  const queueLabel =
+    user?.role === "Admin"
+      ? "Doctor Verification"
+      : user?.role === "Operator"
+        ? "Schedule Queue"
+        : "My Appointments";
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -73,43 +93,80 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+            title={theme === "dark" ? "Light mode" : "Dark mode"}
+          >
+            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </Button>
           {loading ? (
             <div className="h-10 w-28 animate-pulse rounded-xl bg-navy-100" />
           ) : user ? (
-            <>
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-2 rounded-xl px-2 py-1.5 transition-colors hover:bg-navy-50"
-                title="Go to dashboard"
-              >
-                <Avatar name={user.name} image={user.image} size="sm" />
-                <span className="max-w-[120px] truncate text-sm font-semibold text-navy-900">
-                  {user.name}
-                </span>
-                <Badge variant={user.role === "Admin" ? "purple" : user.role === "Operator" ? "brand" : "mint"}>
-                  {roleLabel(user.role)}
-                </Badge>
-              </Link>
-              <Button asChild variant="ghost" size="icon-sm" title="Dashboard">
-                <Link href="/dashboard" aria-label="Dashboard">
-                  <LayoutDashboard className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button asChild variant="ghost" size="icon-sm" title="Profile settings">
-                <Link href="/profile" aria-label="Profile settings">
-                  <Settings className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleLogout}
-                disabled={loggingOut}
-              >
-                <LogOut className="h-4 w-4" />
-                {loggingOut ? "Signing out..." : "Logout"}
-              </Button>
-            </>
+            <DropdownMenu.Root>
+              <DropdownMenu.Trigger asChild>
+                <button
+                  type="button"
+                  className="flex items-center gap-2 rounded-xl border border-navy-100 bg-white px-2.5 py-1.5 text-left transition-colors hover:bg-navy-50 dark:border-navy-700 dark:bg-navy-900 dark:hover:bg-navy-800"
+                >
+                  <Avatar name={user.name} image={user.image} size="sm" />
+                  <span className="max-w-[120px] truncate text-sm font-semibold text-navy-900">
+                    {user.name}
+                  </span>
+                  <Badge variant={user.role === "Admin" ? "purple" : user.role === "Operator" ? "brand" : "mint"}>
+                    {roleLabel(user.role)}
+                  </Badge>
+                  <ChevronDown className="h-4 w-4 text-slate-500" />
+                </button>
+              </DropdownMenu.Trigger>
+              <DropdownMenu.Portal>
+                <DropdownMenu.Content
+                  align="end"
+                  sideOffset={8}
+                  className="z-50 min-w-56 rounded-2xl border border-navy-100 bg-white p-1.5 shadow-lg dark:border-navy-700 dark:bg-navy-900"
+                >
+                  <DropdownMenu.Item asChild>
+                    <Link
+                      href="/dashboard"
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-navy-800 outline-none hover:bg-navy-50 dark:text-navy-50 dark:hover:bg-navy-800"
+                    >
+                      <LayoutDashboard className="h-4 w-4 text-brand-600" />
+                      Dashboard
+                    </Link>
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item asChild>
+                    <Link
+                      href={queueHref}
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-navy-800 outline-none hover:bg-navy-50 dark:text-navy-50 dark:hover:bg-navy-800"
+                    >
+                      <CalendarDays className="h-4 w-4 text-brand-600" />
+                      {queueLabel}
+                    </Link>
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Item asChild>
+                    <Link
+                      href="/profile"
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-navy-800 outline-none hover:bg-navy-50 dark:text-navy-50 dark:hover:bg-navy-800"
+                    >
+                      <Settings className="h-4 w-4 text-brand-600" />
+                      Profile Settings
+                    </Link>
+                  </DropdownMenu.Item>
+                  <DropdownMenu.Separator className="my-1 h-px bg-navy-100 dark:bg-navy-700" />
+                  <DropdownMenu.Item
+                    onSelect={() => void handleLogout()}
+                    disabled={loggingOut}
+                    className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-rose-600 outline-none hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    {loggingOut ? "Signing out..." : "Logout"}
+                  </DropdownMenu.Item>
+                </DropdownMenu.Content>
+              </DropdownMenu.Portal>
+            </DropdownMenu.Root>
           ) : (
             <>
               <Button asChild variant="ghost">
@@ -122,15 +179,26 @@ export function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-navy-200 text-navy-800 lg:hidden"
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-          aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={toggleTheme}
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </Button>
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-navy-200 text-navy-800"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {open && (

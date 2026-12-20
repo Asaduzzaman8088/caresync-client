@@ -25,6 +25,8 @@ export function Footer() {
             <li><Link href="/clinics" className="transition-colors hover:text-brand-700">Clinics &amp; Departments</Link></li>
             <li><Link href="/ai-assistant" className="transition-colors hover:text-brand-700">AI Health Assistant</Link></li>
             <li><Link href="/how-it-works" className="transition-colors hover:text-brand-700">How It Works</Link></li>
+            <li><Link href="/about" className="transition-colors hover:text-brand-700">About Us</Link></li>
+            <li><Link href="/contact" className="transition-colors hover:text-brand-700">Contact &amp; Support</Link></li>
           </ul>
         </div>
 
@@ -63,9 +65,22 @@ export function Footer() {
       </div>
 
       <div className="border-t border-navy-100">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>© {new Date().getFullYear()} CareSync. All rights reserved.</p>
-          <p>Demonstration metrics and testimonials are clearly labeled until backed by live data.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <p>Demonstration metrics and testimonials are clearly labeled until backed by live data.</p>
+            <a
+              href="https://x.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="CareSync on X"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-navy-100 text-navy-700 transition-colors hover:bg-navy-50 hover:text-navy-900"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 fill-current">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+            </a>
+          </div>
         </div>
       </div>
     </footer>
