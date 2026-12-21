@@ -160,7 +160,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#f5f9fa]">
+    <div className="flex min-h-screen bg-[#f5f9fa] dark:bg-navy-950">
       <aside className="sticky top-0 hidden h-screen w-72 shrink-0 border-r border-navy-100 bg-white lg:block">
         {sidebar}
       </aside>

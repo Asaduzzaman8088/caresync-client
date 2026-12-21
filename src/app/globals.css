@@ -87,44 +87,18 @@
 
   html {
     scroll-behavior: smooth;
+    color-scheme: light;
   }
 
   body {
-    background-color: #f7fafb;
-    color: #0b2b43;
+    background-color: light-dark(#f7fafb, var(--color-navy-950));
+    color: light-dark(var(--color-navy-900), var(--color-navy-100));
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  .dark body {
-    background-color: #061b2c;
-    color: #e4eef4;
-  }
-
-  .dark header,
-  .dark footer,
-  .dark .bg-white,
-  .dark .bg-white\/85 {
-    background-color: #0b2b43;
-    border-color: #1d4962;
-    color: #e4eef4;
-  }
-
-  .dark .text-navy-900,
-  .dark .text-navy-800,
-  .dark .text-navy-700 {
-    color: #f2f7fa;
-  }
-
-  .dark .text-slate-600,
-  .dark .text-slate-500 {
-    color: #9bbfd2;
-  }
-
-  .dark .border-navy-100,
-  .dark .border-navy-200 {
-    border-color: #1d4962;
+  html.dark {
+    color-scheme: dark;
   }
 
   ::selection {
@@ -134,6 +108,96 @@
 }
 
 @layer utilities {
+  /* Cards, forms, badges, and light gradients keep a light foreground context. */
+  :where(.dark :is(
+    .bg-white, .bg-white\/70, .bg-white\/80, .bg-white\/85, .bg-white\/90, .bg-white\/95,
+    .bg-navy-50, .bg-navy-100, .bg-slate-100, .bg-brand-50, .bg-brand-100,
+    .bg-mint-50, .bg-mint-100, .bg-amber-50, .bg-amber-100, .bg-red-50, .bg-red-100,
+    .bg-rose-50, .bg-sky-100, .bg-violet-50, .bg-violet-100, .from-navy-50, .to-white,
+    .hover\:bg-navy-50:hover, .hover\:bg-navy-100:hover, .hover\:bg-brand-50:hover,
+    .hover\:bg-red-50:hover, .hover\:bg-rose-50:hover
+  )) {
+    color-scheme: light;
+    color: var(--color-navy-900);
+  }
+
+  :where(.dark :is(
+    .bg-navy-700, .bg-navy-800, .bg-navy-900, .from-navy-800, .from-navy-900,
+    .dark\:bg-navy-900, .dark\:bg-navy-950, .dark\:hover\:bg-navy-800:hover,
+    .dark\:hover\:bg-rose-950\/40:hover
+  )) {
+    color-scheme: dark;
+    color: var(--color-navy-50);
+  }
+
+  /* Keep translucent panels readable on both the dark canvas and light cards. */
+  :where(.dark) :is(
+    .bg-navy-50\/40, .bg-navy-50\/50, .bg-navy-50\/60, .bg-navy-50\/70,
+    .bg-brand-50\/60, .bg-brand-50\/70, .bg-mint-50\/60, .bg-mint-50\/70, .bg-red-50\/60
+  ) {
+    background-color: light-dark(var(--color-navy-50), var(--color-navy-900));
+  }
+
+  :where(.dark) .bg-brand-600.text-white {
+    background-color: var(--color-brand-700);
+  }
+
+  :where(.dark) .bg-brand-600.hover\:bg-brand-700.text-white:hover {
+    background-color: var(--color-brand-800);
+  }
+
+  :where(.dark) .bg-mint-500.text-white {
+    background-color: var(--color-mint-700);
+  }
+
+  :where(.dark) .bg-mint-500.hover\:bg-mint-600.text-white:hover {
+    background-color: var(--color-mint-800);
+  }
+
+  :where(.dark) .text-navy-900 {
+    color: light-dark(var(--color-navy-900), var(--color-navy-50));
+  }
+
+  :where(.dark) :is(.text-navy-700, .text-navy-800) {
+    color: light-dark(var(--color-navy-800), var(--color-navy-100));
+  }
+
+  :where(.dark) :is(.text-slate-400, .text-slate-500, .text-slate-600, .text-slate-700) {
+    color: light-dark(var(--color-slate-700), var(--color-navy-300));
+  }
+
+  :where(.dark) :is(.text-brand-500, .text-brand-600, .text-brand-700, .text-brand-800, .text-brand-800\/80, .text-brand-900) {
+    color: light-dark(var(--color-brand-800), var(--color-brand-300));
+  }
+
+  :where(.dark) :is(.text-mint-600, .text-mint-700, .text-mint-800, .text-mint-800\/80, .text-mint-900) {
+    color: light-dark(var(--color-mint-800), var(--color-mint-300));
+  }
+
+  :where(.dark) :is(.text-red-600, .text-red-700, .text-red-700\/80, .text-red-800, .text-red-900) {
+    color: light-dark(var(--color-red-800), var(--color-red-300));
+  }
+
+  :where(.dark) .text-rose-600 {
+    color: light-dark(var(--color-rose-800), var(--color-rose-300));
+  }
+
+  :where(.dark) :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900, .text-amber-900\/80, .text-amber-950) {
+    color: light-dark(var(--color-amber-900), var(--color-amber-300));
+  }
+
+  :where(.dark) :is(.text-violet-700, .text-violet-800) {
+    color: light-dark(var(--color-violet-800), var(--color-violet-300));
+  }
+
+  :where(.dark) .text-sky-800 {
+    color: light-dark(var(--color-sky-800), var(--color-sky-300));
+  }
+
+  :where(.dark) .placeholder\:text-slate-400::placeholder {
+    color: light-dark(var(--color-slate-600), var(--color-navy-300));
+  }
+
   .animate-float {
     animation: float 6s ease-in-out infinite;
   }

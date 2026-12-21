@@ -325,10 +325,10 @@ export default function HomePage() {
             <Badge variant="brand" className="mb-3">
               Featured verified doctors
             </Badge>
-            <h2 className="text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl">
+            <h2 className="text-3xl font-bold tracking-tight text-navy-900 sm:text-4xl dark:text-navy-50">
               Specialists ready to help
             </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-navy-300">
               Every profile below is approved by the CareSync admin team. Compare experience,
               languages, clinics, and consultation fees before you book.
             </p>

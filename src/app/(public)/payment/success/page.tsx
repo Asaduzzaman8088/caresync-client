@@ -176,7 +176,7 @@ function PaymentSuccessContent() {
 
       {state === "confirmed" && (
         <Card className="overflow-hidden">
-          <div className="bg-gradient-to-br from-mint-500 to-brand-600 px-6 py-9 text-center text-white">
+          <div className="bg-gradient-to-br from-mint-500 to-brand-600 px-6 py-9 text-center text-white dark:from-mint-700 dark:to-brand-800">
             <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/20 ring-4 ring-white/25">
               <CheckCircle2 className="h-9 w-9" />
             </span>

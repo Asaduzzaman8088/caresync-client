@@ -375,7 +375,7 @@ function AssistantWorkspace() {
             item.role === "user" ? (
               <div key={`user-${index}`} className="flex justify-end">
                 <div className="max-w-[90%] rounded-2xl rounded-br-md bg-navy-900 px-4 py-3 text-sm text-white">
-                  <p className="mb-1 flex items-center justify-end gap-1.5 text-[10px] font-medium uppercase tracking-wide text-white/50">
+                  <p className="mb-1 flex items-center justify-end gap-1.5 text-[10px] font-medium uppercase tracking-wide text-white/75">
                     You <UserRound className="h-3 w-3" />
                   </p>
                   {item.text}
