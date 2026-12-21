@@ -123,6 +123,11 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
         : isFormData
           ? (body as FormData)
           : JSON.stringify(body),
+  }).catch((error: unknown) => {
+    if (error instanceof TypeError && !init.signal?.aborted) {
+      throw new ApiError("Could not reach CareSync. Please try again shortly.", 0, "NETWORK_ERROR");
+    }
+    throw error;
   });
 
   if (

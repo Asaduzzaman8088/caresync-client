@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
-import { ArrowRight, CheckCircle2, HeartPulse, Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
+import { ArrowRight, CheckCircle2, Eye, EyeOff, HeartPulse, Loader2, LockKeyhole, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/providers/auth-provider";
+import { ApiError } from "@/lib/api";
 import { extractErrorMessage, dashboardPath } from "@/lib/utils";
 import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FieldError, Input, Label } from "@/components/ui/field";
+import { Input, Label } from "@/components/ui/field";
 
 function LoginForm() {
   const { login } = useAuth();
@@ -18,6 +19,7 @@ function LoginForm() {
   const searchParams = useSearchParams();
   const nextParam = searchParams.get("next");
   const [form, setForm] = useState({ email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -40,9 +42,8 @@ function LoginForm() {
       toast.success(`Welcome back, ${user.name}.`);
       redirectAfter(user.role);
     } catch (err) {
-      const message = extractErrorMessage(err);
-      setError(message);
-      toast.error(message);
+      const serviceUnavailable = err instanceof ApiError && (err.code === "NETWORK_ERROR" || err.status >= 500);
+      setError(serviceUnavailable ? "CareSync sign-in is unavailable. Please try again shortly." : extractErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -89,17 +90,29 @@ function LoginForm() {
                       Forgot password?
                     </Link>
                   </div>
-                  <Input
-                    id="login-password"
-                    type="password"
-                    autoComplete="current-password"
-                    placeholder="Enter your password"
-                    value={form.password}
-                    onChange={(event) => setForm({ ...form, password: event.target.value })}
-                    required
-                  />
+                  <div className="relative">
+                    <Input
+                      id="login-password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      placeholder="Enter your password"
+                      className="pr-12 [&::-ms-reveal]:hidden"
+                      value={form.password}
+                      onChange={(event) => setForm({ ...form, password: event.target.value })}
+                      required
+                    />
+                    <button
+                      type="button"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-controls="login-password"
+                      className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-xl text-slate-600 hover:text-brand-700 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500"
+                      onClick={() => setShowPassword((visible) => !visible)}
+                    >
+                      {showPassword ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+                    </button>
+                  </div>
                 </div>
-                <FieldError>{error}</FieldError>
+                {error && <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>}
                 <Button type="submit" variant="brand" className="w-full" disabled={submitting}>
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
