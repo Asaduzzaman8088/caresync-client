@@ -137,10 +137,10 @@ function DoctorListView({ url }: { url: DoctorListUrlState }) {
             <Stethoscope className="h-3.5 w-3.5" />
             Verified specialist directory
           </span>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-navy-900 sm:text-4xl dark:text-navy-50">
             Find the right specialist
           </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-navy-300">
             Search real, verified doctor profiles by name, specialty, department, location, fee,
             and patient rating.
           </p>

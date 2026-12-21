@@ -113,13 +113,13 @@ export function Navbar() {
                   className="flex items-center gap-2 rounded-xl border border-navy-100 bg-white px-2.5 py-1.5 text-left transition-colors hover:bg-navy-50 dark:border-navy-700 dark:bg-navy-900 dark:hover:bg-navy-800"
                 >
                   <Avatar name={user.name} image={user.image} size="sm" />
-                  <span className="max-w-[120px] truncate text-sm font-semibold text-navy-900">
+                  <span className="max-w-[120px] truncate text-sm font-semibold text-navy-900 dark:text-navy-50">
                     {user.name}
                   </span>
                   <Badge variant={user.role === "Admin" ? "purple" : user.role === "Operator" ? "brand" : "mint"}>
                     {roleLabel(user.role)}
                   </Badge>
-                  <ChevronDown className="h-4 w-4 text-slate-500" />
+                  <ChevronDown className="h-4 w-4 text-slate-500 dark:text-navy-300" />
                 </button>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
