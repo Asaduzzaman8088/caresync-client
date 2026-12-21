@@ -1,17 +1,22 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Logo({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
     <Link
       href="/"
-      className={cn("group inline-flex items-center gap-2.5 focus:outline-none", className)}
+      className={cn("group inline-flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500", className)}
       aria-label="CareSync home"
     >
-      <span className="relative grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand-500 to-navy-800 text-white shadow-sm transition-transform group-hover:scale-105">
-        <Activity className="h-5 w-5" strokeWidth={2.4} />
-        <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-mint-400" />
+      <span className="relative h-9 w-12 shrink-0 overflow-hidden">
+        <Image
+          src="/Blue%20Teal%20CS%20Medical%20Monogram.png"
+          width={64}
+          height={64}
+          alt=""
+          className="absolute left-1/2 top-1/2 size-16 max-w-none -translate-x-1/2 -translate-y-1/2 transition-transform group-hover:scale-105"
+        />
       </span>
       {!compact && (
         <span className="text-xl font-bold tracking-tight text-navy-900">
