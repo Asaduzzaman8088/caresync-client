@@ -6,6 +6,7 @@ import {
   Building2,
   LayoutDashboard,
   MapPin,
+  MessageSquare,
   Receipt,
   Stethoscope,
   Users,
@@ -18,6 +19,7 @@ import { AdminUsers } from "@/components/dashboard/admin/admin-users";
 import { AdminDepartments } from "@/components/dashboard/admin/admin-departments";
 import { AdminClinics } from "@/components/dashboard/admin/admin-clinics";
 import { AdminTransactions } from "@/components/dashboard/admin/admin-transactions";
+import { AdminSupport } from "@/components/dashboard/admin/admin-support";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +30,7 @@ const TABS: { key: string; label: string; icon: LucideIcon }[] = [
   { key: "departments", label: "Departments", icon: Building2 },
   { key: "clinics", label: "Clinics", icon: MapPin },
   { key: "transactions", label: "Transactions", icon: Receipt },
+  { key: "support", label: "Support", icon: MessageSquare },
 ];
 
 function AdminDashboardContent() {
@@ -76,6 +79,7 @@ function AdminDashboardContent() {
       {activeTab === "departments" && <AdminDepartments />}
       {activeTab === "clinics" && <AdminClinics />}
       {activeTab === "transactions" && <AdminTransactions />}
+      {activeTab === "support" && <AdminSupport />}
     </div>
   );
 }

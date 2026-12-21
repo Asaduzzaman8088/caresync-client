@@ -42,7 +42,7 @@ export default function ForgotPasswordPage() {
           </span>
           <CardTitle>Reset your password</CardTitle>
           <CardDescription>
-            Enter your account email and we will create a password reset request.
+            Enter your account email to request a password reset link.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -71,8 +71,7 @@ export default function ForgotPasswordPage() {
               {result.resetToken && (
                 <div className="mt-3 space-y-2">
                   <p className="text-xs leading-relaxed text-mint-800">
-                    Development mode returned a reset token directly (in production this would be
-                    delivered through an email provider):
+                    In development, you can continue directly to the reset form.
                   </p>
                   <Link
                     href={`/reset-password?token=${encodeURIComponent(result.resetToken)}`}

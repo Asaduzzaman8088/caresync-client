@@ -3,11 +3,8 @@
 import { useState } from "react";
 import {
   AlertTriangle,
-  Clock,
   Headphones,
-  Mail,
-  MapPin,
-  Phone,
+  Loader2,
   Send,
   TicketCheck,
 } from "lucide-react";
@@ -15,6 +12,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/field";
+import { apiPost } from "@/lib/api";
+import { extractErrorMessage } from "@/lib/utils";
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -25,8 +24,9 @@ export default function ContactPage() {
   });
   const [error, setError] = useState("");
   const [ticketId, setTicketId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(event: React.FormEvent) {
+  async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError("");
 
@@ -47,10 +47,21 @@ export default function ContactPage() {
       return;
     }
 
-    const reference = `CS-${Math.floor(100000 + Math.random() * 900000)}`;
-    setTicketId(reference);
-    setForm({ name: "", email: "", subject: "", message: "" });
-    toast.success(`Support ticket ${reference} submitted. Our team will respond shortly.`);
+    setSubmitting(true);
+    setTicketId(null);
+    try {
+      const { reference } = await apiPost<{ reference: string }>("/support/tickets", form, {
+        skipAuth: true,
+        retry: false,
+      });
+      setTicketId(reference);
+      setForm({ name: "", email: "", subject: "", message: "" });
+      toast.success("Support ticket submitted.");
+    } catch (error) {
+      setError(extractErrorMessage(error));
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -65,7 +76,7 @@ export default function ContactPage() {
         </h1>
         <p className="mt-3 text-sm leading-relaxed text-slate-600">
           Need help with an appointment booking, payment receipt, or doctor verification? Send us a
-          support ticket or reach our support desk directly.
+          support ticket to the CareSync team.
         </p>
       </div>
 
@@ -84,7 +95,7 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr]">
+      <div className="max-w-3xl">
         <Card>
           <CardHeader>
             <CardTitle>Submit a Support Ticket</CardTitle>
@@ -105,7 +116,7 @@ export default function ContactPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="contact-name">Full Name</Label>
@@ -114,6 +125,7 @@ export default function ContactPage() {
                     placeholder="e.g. Jordan Lee"
                     value={form.name}
                     onChange={(event) => setForm({ ...form, name: event.target.value })}
+                    maxLength={120}
                     required
                   />
                 </div>
@@ -125,6 +137,7 @@ export default function ContactPage() {
                     placeholder="you@example.com"
                     value={form.email}
                     onChange={(event) => setForm({ ...form, email: event.target.value })}
+                    maxLength={254}
                     required
                   />
                 </div>
@@ -137,6 +150,7 @@ export default function ContactPage() {
                   placeholder="e.g. Appointment rescheduling or billing question"
                   value={form.subject}
                   onChange={(event) => setForm({ ...form, subject: event.target.value })}
+                  maxLength={160}
                   required
                 />
               </div>
@@ -149,80 +163,21 @@ export default function ContactPage() {
                   placeholder="Describe how our team can help you..."
                   value={form.message}
                   onChange={(event) => setForm({ ...form, message: event.target.value })}
+                  maxLength={3000}
                   required
                 />
               </div>
 
               <FieldError>{error}</FieldError>
 
-              <Button type="submit" variant="brand" className="w-full sm:w-auto">
-                <Send className="h-4 w-4" />
-                Submit Support Ticket
+              <Button type="submit" variant="brand" className="w-full sm:w-auto" disabled={submitting}>
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {submitting ? "Submitting…" : "Submit Support Ticket"}
               </Button>
             </form>
           </CardContent>
         </Card>
 
-        <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Support Hotlines &amp; Hours</CardTitle>
-              <CardDescription>Direct channels for patients and clinic operators.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 text-sm text-slate-600">
-              <div className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                <div>
-                  <p className="font-semibold text-navy-900">Patient Support Hotline</p>
-                  <p>+1 (555) 014-2200</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-mint-600" />
-                <div>
-                  <p className="font-semibold text-navy-900">Provider Onboarding Desk</p>
-                  <p>+1 (555) 014-2299</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                <div>
-                  <p className="font-semibold text-navy-900">Email Support</p>
-                  <p>support@caresync.example</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                <div>
-                  <p className="font-semibold text-navy-900">Operating Hours</p>
-                  <p>Mon–Sat, 8:00 AM – 8:00 PM (Local Time)</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
-                <div>
-                  <p className="font-semibold text-navy-900">CareSync Coordination Hub</p>
-                  <p>420 CareSync Health Plaza, Suite 300</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="overflow-hidden">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Interactive Location Map</CardTitle>
-              <CardDescription>CareSync Central Coordination &amp; Partner Hub</CardDescription>
-            </CardHeader>
-            <CardContent className="p-0">
-              <iframe
-                title="CareSync Central Hub Map"
-                src="https://www.openstreetmap.org/export/embed.html?bbox=-74.015%2C40.705%2C-73.985%2C40.725&layer=mapnik"
-                className="h-56 w-full border-0"
-                loading="lazy"
-              />
-            </CardContent>
-          </Card>
-        </div>
       </div>
     </div>
   );

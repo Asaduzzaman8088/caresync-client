@@ -36,6 +36,7 @@ function navForRole(role: string): NavItem[] {
       { label: "Departments", href: "/dashboard/admin?tab=departments", icon: LayoutDashboard },
       { label: "Clinics", href: "/dashboard/admin?tab=clinics", icon: LayoutDashboard },
       { label: "Transactions", href: "/dashboard/admin?tab=transactions", icon: LayoutDashboard },
+      { label: "Support", href: "/dashboard/admin?tab=support", icon: LayoutDashboard },
     ];
   }
   if (role === "Operator") {

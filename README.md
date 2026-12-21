@@ -13,7 +13,7 @@ This repository is the Next.js client. The Express + MongoDB API lives in the si
 - **Data fetching**: SWR with a typed `fetch` wrapper that handles access-token refresh
 - **Charts**: Recharts 3.11.3 (revenue trend and appointment status charts)
 - **Animation / feedback**: Motion, Sonner toasts, lucide-react icons
-- **Auth**: Google Identity Services button plus email/password forms; in-memory access JWT stored by the client and rotating httpOnly refresh cookie handled by the API
+- **Auth**: Google Identity Services button plus email/password forms. The client stores the access JWT in `localStorage`, and the API handles the rotating httpOnly refresh cookie.
 
 ## Key Features
 
@@ -49,6 +49,7 @@ This repository is the Next.js client. The Express + MongoDB API lives in the si
 - **Departments**: create/edit departments (slug, description, icon, image URL, active state), deactivate/reactivate, and hide inactive entries from public data while retaining history.
 - **Clinics**: create/edit clinics (address, location, phone, description, image URL, optional latitude/longitude pair, active state), deactivate/reactivate.
 - **Transactions**: search by transaction/session/PaymentIntent ID, filter by payment status, and inspect linked appointment details with receipt download/print.
+- **Support**: read messages submitted through `/contact` and reply using the submitter's email address.
 
 ### Cross-cutting
 - Role-protected routes via `AuthGuard`; dashboards use `?tab=` sections with Suspense boundaries for Next.js 16 requirements.
