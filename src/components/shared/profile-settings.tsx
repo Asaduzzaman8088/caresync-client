@@ -8,6 +8,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { apiPatch, apiPost } from "@/lib/api";
 import { extractErrorMessage } from "@/lib/utils";
 import type { User } from "@/types";
+import { GoogleSignInButton } from "@/components/auth/google-sign-in-button";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -287,6 +288,17 @@ export function ProfileSettings() {
               <span className="font-medium text-navy-900">Member since:</span>{" "}
               {new Date(user.createdAt).toLocaleDateString()}
             </p>
+            <div className="mt-4 space-y-2 border-t border-navy-100 pt-4">
+              <h3 className="font-medium text-navy-900">Google sign-in</h3>
+              {user.googleConnected ? (
+                <p>Your Google account is connected.</p>
+              ) : (
+                <>
+                  <p>Connect a Google account with the same email address to use it when signing in.</p>
+                  <GoogleSignInButton mode="link" />
+                </>
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>

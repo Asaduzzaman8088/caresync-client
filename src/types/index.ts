@@ -9,6 +9,7 @@ export interface User {
   phone: string | null;
   bio: string | null;
   isActive: boolean;
+  googleConnected?: boolean;
   createdAt: string;
 }
 

@@ -258,15 +258,19 @@ function RegisterForm() {
             </Button>
           </form>
 
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-navy-100" />
-            </div>
-            <div className="relative flex justify-center text-[11px] uppercase tracking-wider text-slate-400">
-              <span className="bg-white px-2">or continue with</span>
-            </div>
-          </div>
-          <GoogleSignInButton />
+          {role === "User" && (
+            <>
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-navy-100" />
+                </div>
+                <div className="relative flex justify-center text-[11px] uppercase tracking-wider text-slate-400">
+                  <span className="bg-white px-2">or continue with</span>
+                </div>
+              </div>
+              <GoogleSignInButton onSuccess={(user) => router.replace(dashboardPath(user.role))} />
+            </>
+          )}
           <p className="text-center text-xs leading-relaxed text-slate-500">
             By creating an account you agree to use CareSync responsibly. CareSync does not
             provide emergency care or definitive diagnoses.

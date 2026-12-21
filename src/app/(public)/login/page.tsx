@@ -25,7 +25,9 @@ function LoginForm() {
 
   function redirectAfter(userRole: string) {
     const safeNext =
-      nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : null;
+      nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//") && !nextParam.includes("\\")
+        ? nextParam
+        : null;
     router.replace(safeNext ?? dashboardPath(userRole));
   }
 
@@ -131,11 +133,7 @@ function LoginForm() {
                   <span className="bg-white px-2">or continue with</span>
                 </div>
               </div>
-              <GoogleSignInButton
-                onSuccess={() => {
-                  router.replace(nextParam?.startsWith("/") ? nextParam : "/dashboard");
-                }}
-              />
+              <GoogleSignInButton onSuccess={(user) => redirectAfter(user.role)} />
 
               <p className="text-center text-sm text-slate-600">
                 New to CareSync?{" "}

@@ -153,10 +153,10 @@ Use any future expiry date, any CVC, and any postal code.
 
 ## Google Sign-In
 
-1. Create an OAuth 2.0 Web Client in Google Cloud Console.
-2. Add `http://localhost:3000` to authorized JavaScript origins.
-3. Set the same client ID in the client's `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and the server's `GOOGLE_CLIENT_ID`.
-4. If Google sign-in is not configured, the button renders as disabled/guiding text instead of failing.
+1. Create an OAuth 2.0 **Web application** client in Google Cloud Console.
+2. Add `http://localhost:3000` and the deployed frontend origin under **Authorized JavaScript origins**. The button uses a JavaScript callback and needs only the client ID.
+3. Set the same ID in the client's `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and the server's `GOOGLE_CLIENT_ID`. Set both values in the deployment environment, rebuild the client, and restart or redeploy the API. Add the frontend origin to the API CORS allowlist if it differs from `CLIENT_URL`.
+4. New users who sign up through Google get a Patient account. Existing patients, doctors, and admins can sign in with their CareSync password, connect the matching Google account in **Profile settings**, and then use Google on subsequent visits.
 
 ## Test Credentials
 

@@ -134,7 +134,7 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     response.status === 401 &&
     retry &&
     !skipAuth &&
-    !path.startsWith("/auth/")
+    (!path.startsWith("/auth/") || path === "/auth/me" || path === "/auth/google/link")
   ) {
     const refreshed = await refreshAccessToken();
     if (refreshed) {

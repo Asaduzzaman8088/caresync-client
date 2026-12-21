@@ -1,8 +1,16 @@
 "use client";
 
+import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { apiPost } from "@/lib/api";
+import { extractErrorMessage } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
+import type { User } from "@/types";
+
+interface GoogleResponse {
+  credential?: string;
+}
 
 declare global {
   interface Window {
@@ -11,17 +19,11 @@ declare global {
         id: {
           initialize: (options: {
             client_id: string;
-            callback: (response: { credential?: string }) => void;
+            callback: (response: GoogleResponse) => void;
           }) => void;
           renderButton: (
             element: HTMLElement,
-            options: {
-              theme?: string;
-              size?: string;
-              shape?: string;
-              text?: string;
-              width?: number;
-            },
+            options: { theme: "outline"; size: "large"; shape: "pill"; text: "continue_with"; width: number },
           ) => void;
         };
       };
@@ -29,94 +31,101 @@ declare global {
   }
 }
 
-const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
+const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
+let googleInitialized = false;
+let receiveGoogleCredential: ((response: GoogleResponse) => void) | undefined;
 
-export function GoogleSignInButton({ onSuccess }: { onSuccess?: () => void }) {
-  const { googleLogin } = useAuth();
+type GoogleButtonProps = { mode: "link" } | { mode?: "login"; onSuccess: (user: User) => void };
+
+export function GoogleSignInButton(props: GoogleButtonProps) {
+  const { googleLogin, setUser } = useAuth();
   const buttonRef = useRef<HTMLDivElement>(null);
+  const pending = useRef(false);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!GOOGLE_CLIENT_ID) return;
-    let cancelled = false;
+    if (!googleClientId) return;
 
-    const initialize = () => {
-      if (cancelled || !window.google || !buttonRef.current) return;
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: async (response) => {
-          if (!response.credential) {
-            toast.error("Google did not return a sign-in credential.");
-            return;
-          }
-          setBusy(true);
-          try {
-            await googleLogin(response.credential);
-            toast.success("Signed in with Google.");
-            onSuccess?.();
-          } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Google sign-in failed.");
-          } finally {
-            setBusy(false);
-          }
-        },
-      });
-      window.google.accounts.id.renderButton(buttonRef.current, {
-        theme: "outline",
-        size: "large",
-        shape: "pill",
-        text: "continue_with",
-        width: 320,
-      });
+    const receive = async ({ credential }: GoogleResponse) => {
+      if (pending.current) return;
+      if (!credential) {
+        setError("Google did not return a sign-in credential. Please try again.");
+        return;
+      }
+
+      pending.current = true;
+      setBusy(true);
+      setError("");
+      try {
+        if (props.mode === "link") {
+          const { user } = await apiPost<{ user: User }>("/auth/google/link", { credential });
+          setUser(user);
+          toast.success("Google account connected.");
+        } else {
+          const user = await googleLogin(credential);
+          toast.success("Signed in with Google.");
+          props.onSuccess(user);
+        }
+      } catch (error) {
+        setError(extractErrorMessage(error));
+      } finally {
+        pending.current = false;
+        setBusy(false);
+      }
     };
 
-    if (window.google?.accounts?.id) {
-      initialize();
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    const existing = document.querySelector<HTMLScriptElement>(
-      'script[src="https://accounts.google.com/gsi/client"]',
-    );
-    if (existing) {
-      existing.addEventListener("load", initialize, { once: true });
-      return () => {
-        cancelled = true;
-        existing.removeEventListener("load", initialize);
-      };
-    }
-
-    const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.defer = true;
-    script.onload = initialize;
-    script.onerror = () => toast.error("Unable to load Google sign-in.");
-    document.head.appendChild(script);
+    receiveGoogleCredential = receive;
     return () => {
-      cancelled = true;
+      if (receiveGoogleCredential === receive) receiveGoogleCredential = undefined;
     };
-  }, [googleLogin, onSuccess]);
+  }, [googleLogin, props, setUser]);
 
-  if (!GOOGLE_CLIENT_ID) {
-    return (
-      <div className="rounded-xl border border-dashed border-navy-200 bg-navy-50/60 p-3 text-center text-xs leading-relaxed text-slate-500">
-        Google sign-in appears here when <code className="font-mono">NEXT_PUBLIC_GOOGLE_CLIENT_ID</code>{" "}
-        is configured. Email and password sign-in is always available.
-      </div>
-    );
+  function renderButton() {
+    const identity = window.google?.accounts?.id;
+    const container = buttonRef.current;
+    if (!identity || !container || !googleClientId) {
+      setError("Google sign-in could not load. Please try again later.");
+      return;
+    }
+
+    if (!googleInitialized) {
+      identity.initialize({
+        client_id: googleClientId,
+        callback: (response) => receiveGoogleCredential?.(response),
+      });
+      googleInitialized = true;
+    }
+    container.replaceChildren();
+    identity.renderButton(container, {
+      theme: "outline",
+      size: "large",
+      shape: "pill",
+      text: "continue_with",
+      width: Math.min(320, container.clientWidth),
+    });
+  }
+
+  if (!googleClientId) {
+    return <p className="text-center text-sm text-slate-600">Google sign-in is unavailable.</p>;
   }
 
   return (
-    <div className="relative flex min-h-[44px] justify-center">
-      <div ref={buttonRef} aria-label="Continue with Google" />
-      {busy && (
-        <div className="absolute inset-0 grid place-items-center rounded-full bg-white/70 text-xs font-medium text-navy-700">
-          Signing in with Google...
-        </div>
-      )}
+    <div className="space-y-2">
+      <Script
+        src="https://accounts.google.com/gsi/client"
+        onReady={renderButton}
+        onError={() => setError("Google sign-in could not load. Please try again later.")}
+      />
+      <div className="relative flex min-h-11 justify-center" aria-busy={busy}>
+        <div ref={buttonRef} className="w-full max-w-80" inert={busy} />
+        {busy && (
+          <div role="status" className="absolute inset-0 grid place-items-center rounded-full bg-white/90 text-xs font-medium text-navy-700">
+            {props.mode === "link" ? "Connecting Google account…" : "Signing in with Google…"}
+          </div>
+        )}
+      </div>
+      {error && <p role="alert" className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 }
