@@ -171,7 +171,7 @@ The live assignment sandbox contains clearly labeled fictional specialists and c
 | Doctor 2 | `doctor2@caresync.test` | `/dashboard/operator` |
 | Admin | `admin@caresync.test` (password supplied privately to evaluators or created locally with `npm run create-admin`) | `/dashboard/admin` |
 
-For local development, seed the fixtures with `ALLOW_DEMO_SEED=true` in your local server environment and run `npm run seed`. Never use demo accounts or fictional clinicians in a real healthcare environment.
+For local development, seed the fixtures with `ALLOW_DEMO_SEED=true` in your local server environment and run `npm run seed`. For a reproducible **local-only** administrator, set `ADMIN_EMAIL=admin@caresync.test` and `ADMIN_PASSWORD=LocalAdmin@12345` in the local test database environment, then run `npm run create-admin`. The live administrator password is shared privately with assessors. Never use demo accounts or fictional clinicians in a real healthcare environment.
 
 ## Route Map
 
