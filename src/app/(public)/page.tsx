@@ -161,7 +161,7 @@ export default function HomePage() {
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Doctor name or specialty"
+                    placeholder="Name, specialty, city"
                     className="h-12 w-full rounded-xl border border-navy-200 bg-white pl-10 pr-3 text-sm text-navy-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
                   />
                 </label>
@@ -246,7 +246,7 @@ export default function HomePage() {
                     <span className="text-xs text-white/70">Care plan</span>
                     <CalendarDays className="h-4 w-4 text-mint-300" />
                   </div>
-                  <p className="mt-3 text-sm font-semibold">Dr. Ayesha Rahman</p>
+                  <p className="mt-3 text-sm font-semibold">Dr. Ayesha Rahman (Demo)</p>
                   <p className="mt-1 text-xs text-white/70">Today · 10:30 AM</p>
                   <div className="mt-4 flex items-center gap-2">
                     <span className="rounded-full bg-white/15 px-2 py-1 text-[10px] font-medium">
@@ -281,7 +281,7 @@ export default function HomePage() {
                       AR
                     </span>
                     <div>
-                      <p className="text-xs font-semibold text-navy-900">Dr. Ayesha Rahman</p>
+                      <p className="text-xs font-semibold text-navy-900">Dr. Ayesha Rahman (Demo)</p>
                       <p className="text-[11px] text-slate-500">Cardiologist · 12 yrs experience</p>
                     </div>
                   </div>

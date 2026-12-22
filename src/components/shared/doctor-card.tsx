@@ -8,9 +8,11 @@ import { RatingStars } from "@/components/shared/rating-stars";
 import { formatCurrency } from "@/lib/utils";
 
 export function DoctorCard({ doctor }: { doctor: Doctor }) {
+  const isDemo = doctor.fullName.endsWith(" (Demo)");
+  const displayName = isDemo ? doctor.fullName.slice(0, -7) : doctor.fullName;
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-[0_10px_35px_-26px_rgba(7,36,56,0.3)] transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-soft">
-      <div className="relative bg-gradient-to-br from-navy-50 via-brand-50/70 to-mint-50 p-5">
+      <div className="min-h-36 bg-gradient-to-br from-navy-50 via-brand-50/70 to-mint-50 p-5">
         <div className="flex items-start gap-4">
           <Avatar
             name={doctor.fullName}
@@ -20,12 +22,12 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
-              <h3 className="truncate text-base font-bold text-navy-900">{doctor.fullName}</h3>
+              <h3 className="line-clamp-2 break-words text-base font-bold text-navy-900">{displayName}</h3>
               {doctor.isVerified && (
                 <BadgeCheck className="h-4 w-4 shrink-0 text-brand-600" aria-label="Verified doctor" />
               )}
             </div>
-            <p className="mt-0.5 truncate text-sm font-medium text-brand-700">
+            <p className="mt-0.5 line-clamp-2 text-sm font-medium text-brand-700">
               {doctor.specialization}
             </p>
             {doctor.department && (
@@ -34,13 +36,12 @@ export function DoctorCard({ doctor }: { doctor: Doctor }) {
                 {doctor.department.name}
               </p>
             )}
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {doctor.isVerified && <Badge variant="mint">Verified</Badge>}
+              {isDemo && <Badge variant="outline">Demo profile</Badge>}
+            </div>
           </div>
         </div>
-        <span className="absolute right-4 top-4">
-          <Badge variant="mint" className="bg-white/90 shadow-sm">
-            Verified
-          </Badge>
-        </span>
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5 pt-4">

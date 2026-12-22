@@ -141,7 +141,7 @@ function DoctorListView({ url }: { url: DoctorListUrlState }) {
             Find the right specialist
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-navy-300">
-            Search real, verified doctor profiles by name, specialty, department, location, fee,
+            Search verified specialist profiles by name, specialty, department, location, fee,
             and patient rating.
           </p>
         </div>

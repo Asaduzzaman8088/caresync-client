@@ -71,10 +71,10 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-4">
             <p>Demonstration metrics and testimonials are clearly labeled until backed by live data.</p>
             <a
-              href="https://x.com"
+              href="https://x.com/intent/tweet?url=https%3A%2F%2Fcaresync-client-peach.vercel.app"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="CareSync on X"
+              aria-label="Share CareSync on X"
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-navy-100 text-navy-700 transition-colors hover:bg-navy-50 hover:text-navy-900"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true" className="h-3.5 w-3.5 fill-current">
