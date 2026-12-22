@@ -33,37 +33,25 @@ type PageState = "verifying" | "confirmed" | "pending" | "failed" | "error" | "m
 
 function classify(data: AppointmentSessionStatus): PageState {
   const { session, appointment, transaction } = data;
-  const paid =
-    transaction?.paymentStatus === "Paid" ||
-    appointment?.paymentStatus === "Paid" ||
-    session.paymentStatus === "paid" ||
-    (session.status === "complete" && appointment?.status === "Confirmed");
-
-  if (paid) {
-    if (
-      appointment?.status === "Cancelled" ||
-      transaction?.paymentStatus === "Refunded" ||
-      (!appointment && session.status === "expired")
-    ) {
-      return "failed";
-    }
-    return "confirmed";
-  }
-
   if (
     appointment?.status === "Cancelled" ||
+    appointment?.paymentStatus === "Failed" ||
+    appointment?.paymentStatus === "Refunded" ||
     transaction?.paymentStatus === "Failed" ||
-    transaction?.paymentStatus === "Refunded" ||
-    session.status === "expired"
+    transaction?.paymentStatus === "Refunded"
   ) {
     return "failed";
   }
 
-  if (session.status === "complete" || appointment) {
-    return "pending";
+  if (
+    appointment?.paymentStatus === "Paid" &&
+    transaction?.paymentStatus === "Paid" &&
+    ["Confirmed", "In-Progress", "Completed"].includes(appointment.status)
+  ) {
+    return "confirmed";
   }
 
-  return "pending";
+  return session.status === "expired" ? "failed" : "pending";
 }
 
 function PaymentSuccessContent() {
