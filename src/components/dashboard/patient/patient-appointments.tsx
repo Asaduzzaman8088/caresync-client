@@ -86,6 +86,7 @@ export function PatientAppointments() {
   const { data, error, isLoading, mutate } = useSWR<AppointmentListResult>(
     `/appointments/my${buildQuery({ page, pageSize: 6, status: status || undefined })}`,
     fetcher,
+    { refreshInterval: 15_000 },
   );
   const { data: reviewData } = useSWR<ReviewListResult>(
     user ? `/reviews?patientId=${user.id}&pageSize=100` : null,
@@ -363,6 +364,9 @@ export function PatientAppointments() {
                     )}
 
                     <div className="flex flex-wrap items-center gap-2 border-t border-navy-100 pt-4">
+                      {appointment.consultationMode === "Online" && appointment.paymentStatus === "Paid" && ["Confirmed", "In-Progress"].includes(appointment.status) && (
+                        appointment.meetingUrl ? <Button asChild variant="brand" size="sm"><a href={appointment.meetingUrl} target="_blank" rel="noopener noreferrer">Join video consultation</a></Button> : <span className="text-xs text-slate-500">Your specialist will provide the video meeting link here.</span>
+                      )}
                       {isPendingPayment && (
                         <Button
                           variant="brand"

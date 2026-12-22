@@ -16,7 +16,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { apiPatch, buildQuery } from "@/lib/api";
 import { fetcher, useDebouncedValue } from "@/lib/hooks";
 import { extractErrorMessage, formatDate, roleLabel } from "@/lib/utils";
-import type { User, UserListResult } from "@/types";
+import type { Role, User, UserListResult } from "@/types";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { Avatar } from "@/components/ui/avatar";
@@ -48,6 +48,8 @@ export function AdminUsers() {
   const debouncedSearch = useDebouncedValue(search, 350);
 
   const [target, setTarget] = useState<StatusTarget | null>(null);
+  const [roleTarget, setRoleTarget] = useState<User | null>(null);
+  const [nextRole, setNextRole] = useState<Role>("User");
   const [error, setError] = useState("");
   const [updating, setUpdating] = useState(false);
 
@@ -91,6 +93,22 @@ export function AdminUsers() {
       const message = extractErrorMessage(err);
       setError(message);
       toast.error(message);
+    } finally {
+      setUpdating(false);
+    }
+  }
+
+  async function handleUpdateRole() {
+    if (!roleTarget) return;
+    setUpdating(true);
+    setError("");
+    try {
+      await apiPatch(`/admin/users/${roleTarget.id}/role`, { role: nextRole });
+      toast.success(`${roleTarget.name}'s role was updated.`);
+      setRoleTarget(null);
+      await globalMutate((key) => typeof key === "string" && (key.startsWith("/admin/") || key.startsWith("/doctors")), undefined, { revalidate: true });
+    } catch (err) {
+      setError(extractErrorMessage(err));
     } finally {
       setUpdating(false);
     }
@@ -228,6 +246,10 @@ export function AdminUsers() {
                         </p>
                       </div>
                     </div>
+                    <div className="flex flex-wrap gap-2">
+                    <Button variant="outline" size="sm" disabled={isSelf} onClick={() => { setRoleTarget(user); setNextRole(user.role); setError(""); }}>
+                      Change role
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"
@@ -247,6 +269,7 @@ export function AdminUsers() {
                       )}
                       {user.isActive ? "Suspend" : "Reactivate"}
                     </Button>
+                    </div>
                   </div>
                 );
               })}
@@ -295,6 +318,28 @@ export function AdminUsers() {
                   ? "Reactivate account"
                   : "Suspend account"}
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={Boolean(roleTarget)} onOpenChange={(open) => { if (!open && !updating) setRoleTarget(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change account role</DialogTitle>
+            <DialogDescription>{roleTarget?.name} · {roleTarget?.email}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="new-user-role">Role</Label>
+            <Select id="new-user-role" value={nextRole} onChange={(event) => setNextRole(event.target.value as Role)}>
+              <option value="User">Patient</option>
+              <option value="Operator">Specialist</option>
+              <option value="Admin">Administrator</option>
+            </Select>
+            <p className="text-xs text-slate-500">Specialists must complete credential verification before accepting bookings. Existing sessions will be revoked.</p>
+          </div>
+          <FieldError>{error}</FieldError>
+          <DialogFooter>
+            <Button variant="outline" disabled={updating} onClick={() => setRoleTarget(null)}>Cancel</Button>
+            <Button variant="brand" disabled={updating || nextRole === roleTarget?.role} onClick={handleUpdateRole}>{updating ? "Saving..." : "Save role"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

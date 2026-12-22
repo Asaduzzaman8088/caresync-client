@@ -3,6 +3,7 @@ import { HeartPulse, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 
 export function Footer() {
+  const supportPhone = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim();
   return (
     <footer className="mt-auto border-t border-navy-100 bg-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
@@ -45,11 +46,11 @@ export function Footer() {
           <ul className="mt-4 space-y-3 text-sm text-slate-600">
             <li className="flex items-start gap-2">
               <Mail className="mt-0.5 h-4 w-4 text-brand-600" />
-              <span>support@caresync.example</span>
+              <Link href="/contact" className="hover:text-brand-700">Submit a support ticket</Link>
             </li>
             <li className="flex items-start gap-2">
               <Phone className="mt-0.5 h-4 w-4 text-brand-600" />
-              <span>+1 (555) 014-2200</span>
+              {supportPhone ? <a href={`tel:${supportPhone.replace(/[^+\d]/g, "")}`}>{supportPhone}</a> : <span>Phone support unavailable</span>}
             </li>
             <li className="flex items-start gap-2">
               <MapPin className="mt-0.5 h-4 w-4 text-brand-600" />

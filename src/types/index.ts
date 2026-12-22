@@ -123,6 +123,7 @@ export interface Appointment {
   endTime: string;
   consultationFee: number;
   consultationMode: "Online" | "In-Person";
+  meetingUrl?: string | null;
   symptoms: string;
   medicalHistory: string | null;
   status: AppointmentStatus;
@@ -134,6 +135,7 @@ export interface Appointment {
   doctor: {
     id: string;
     fullName: string;
+    licenseNumber?: string | null;
     specialization: string;
     image: string | null;
     location: string | null;

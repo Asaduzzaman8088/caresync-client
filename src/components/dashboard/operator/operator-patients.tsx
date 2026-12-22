@@ -98,6 +98,10 @@ export function OperatorPatients() {
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState("");
   const [actionKey, setActionKey] = useState<string | null>(null);
+  const [meetingTarget, setMeetingTarget] = useState<Appointment | null>(null);
+  const [meetingUrl, setMeetingUrl] = useState("");
+  const [meetingError, setMeetingError] = useState("");
+  const [savingMeeting, setSavingMeeting] = useState(false);
 
   const [cancelTarget, setCancelTarget] = useState<Appointment | null>(null);
   const [cancelReason, setCancelReason] = useState("");
@@ -122,8 +126,26 @@ export function OperatorPatients() {
       status: statusFilter || undefined,
     })}`,
     fetcher,
+    { refreshInterval: 15_000 },
   );
   const appointments = data?.appointments ?? [];
+
+  async function saveMeeting(event: React.FormEvent) {
+    event.preventDefault();
+    if (!meetingTarget) return;
+    setSavingMeeting(true);
+    setMeetingError("");
+    try {
+      await apiPatch(`/appointments/${meetingTarget.id}/meeting`, { meetingUrl });
+      toast.success("Video consultation link saved.");
+      setMeetingTarget(null);
+      await mutateOperatorData();
+    } catch (err) {
+      setMeetingError(extractErrorMessage(err));
+    } finally {
+      setSavingMeeting(false);
+    }
+  }
 
   async function handleStatus(
     appointment: Appointment,
@@ -506,6 +528,14 @@ export function OperatorPatients() {
                           </Button>
                         </>
                       )}
+                      {appointment.consultationMode === "Online" && appointment.paymentStatus === "Paid" && ["Confirmed", "In-Progress"].includes(appointment.status) && (
+                        <>
+                          <Button variant="outline" size="sm" onClick={() => { setMeetingTarget(appointment); setMeetingUrl(appointment.meetingUrl ?? ""); setMeetingError(""); }}>
+                            {appointment.meetingUrl ? "Edit video link" : "Add video link"}
+                          </Button>
+                          {appointment.meetingUrl && <Button asChild variant="brand" size="sm"><a href={appointment.meetingUrl} target="_blank" rel="noopener noreferrer">Join video consultation</a></Button>}
+                        </>
+                      )}
                       {appointment.status === "In-Progress" && (
                         <Button
                           variant="brand"
@@ -567,6 +597,17 @@ export function OperatorPatients() {
         </>
       )}
 
+      <Dialog open={Boolean(meetingTarget)} onOpenChange={(open) => { if (!open && !savingMeeting) setMeetingTarget(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Video consultation link</DialogTitle><DialogDescription>Share a private HTTPS meeting link with this patient.</DialogDescription></DialogHeader>
+          <form onSubmit={saveMeeting} className="space-y-3">
+            <Label htmlFor="operator-meeting-url">Meeting URL</Label>
+            <Input id="operator-meeting-url" type="url" placeholder="https://meet.google.com/..." value={meetingUrl} onChange={(event) => setMeetingUrl(event.target.value)} required />
+            <FieldError>{meetingError}</FieldError>
+            <DialogFooter><Button variant="outline" type="button" onClick={() => setMeetingTarget(null)} disabled={savingMeeting}>Cancel</Button><Button variant="brand" type="submit" disabled={savingMeeting}>{savingMeeting ? "Saving..." : "Save meeting link"}</Button></DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
       <Dialog
         open={Boolean(cancelTarget)}
         onOpenChange={(open) => {

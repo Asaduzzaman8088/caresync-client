@@ -13,6 +13,8 @@ import {
   Building2,
   CalendarCheck2,
   CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   CheckCircle2,
   ClipboardList,
   CreditCard,
@@ -86,6 +88,7 @@ export default function HomePage() {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("");
+  const [testimonialIndex, setTestimonialIndex] = useState(0);
 
   const { data: featuredData, isLoading: loadingDoctors } = useSWR<{ doctors: Doctor[] }>(
     "/doctors/featured?limit=6",
@@ -527,11 +530,12 @@ export default function HomePage() {
             </p>
           </div>
         </div>
-        <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {TESTIMONIALS.map((testimonial) => (
+        <div className="mt-8 space-y-4" aria-label="Patient feedback carousel">
+          {[TESTIMONIALS[testimonialIndex]].map((testimonial) => (
             <figure
               key={testimonial.name}
-              className="flex h-full flex-col rounded-2xl border border-navy-100 bg-white p-6 shadow-[0_10px_35px_-28px_rgba(7,36,56,0.28)]"
+              className="flex min-h-52 flex-col rounded-2xl border border-navy-100 bg-white p-6 shadow-[0_10px_35px_-28px_rgba(7,36,56,0.28)]"
+              aria-live="polite"
             >
               <RatingStars rating={5} size="md" />
               <blockquote className="mt-4 flex-1 text-sm leading-relaxed text-slate-700">
@@ -548,6 +552,11 @@ export default function HomePage() {
               </figcaption>
             </figure>
           ))}
+          <div className="flex items-center justify-end gap-3">
+            <Button variant="outline" size="sm" aria-label="Previous testimonial" onClick={() => setTestimonialIndex((index) => (index + TESTIMONIALS.length - 1) % TESTIMONIALS.length)}><ChevronLeft className="h-4 w-4" /></Button>
+            <span className="text-sm text-slate-600">{testimonialIndex + 1} / {TESTIMONIALS.length}</span>
+            <Button variant="outline" size="sm" aria-label="Next testimonial" onClick={() => setTestimonialIndex((index) => (index + 1) % TESTIMONIALS.length)}><ChevronRight className="h-4 w-4" /></Button>
+          </div>
         </div>
       </section>
 

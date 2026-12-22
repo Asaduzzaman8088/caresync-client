@@ -1,4 +1,4 @@
-# CareSync Client
+# CareSync — Next-Gen Telehealth & Specialist Care Booking Platform (Client)
 
 Frontend for **CareSync**, a telehealth appointment booking platform where patients find verified specialists, reserve consultation slots, pay securely through Stripe, receive digital prescriptions, and manage their care history. Doctors manage their profile, availability, patient queue, and earnings, while administrators verify doctors and manage users, departments, clinics, and transactions.
 
@@ -18,7 +18,8 @@ This repository is the Next.js client. The Express + MongoDB API lives in the si
 ## Key Features
 
 ### Public experience
-- **Home** (`/`): hero search, featured verified doctors, departments, partner clinics, how-it-works steps, and a clearly labeled demo testimonial section. Marketing/illustrative metrics are labeled as demonstrations until backed by real data.
+- **Home** (`/`): animated hero search, featured verified doctors, departments, partner clinics, four booking steps, live directory metrics, and a clearly labeled interactive demo testimonial carousel.
+- **Contact** (`/contact`): support ticket form, emergency notice, and a selectable clinic location map. Configure `NEXT_PUBLIC_SUPPORT_PHONE` to publish a real support number.
 - **Find doctors** (`/doctors`): search and filter by department, location, fee range, and sort order with paginated results and shareable URL query parameters.
 - **Doctor profile** (`/doctors/[id]`): verified profile details, bio, qualifications, languages, clinics, reviews, and booking entry points.
 - **Clinics & departments** (`/clinics`): browse departments and partner clinics, filter associated doctors, and jump to filtered doctor search.
@@ -29,8 +30,8 @@ This repository is the Next.js client. The Express + MongoDB API lives in the si
 
 ### Patient dashboard (`/dashboard/patient`)
 - **Overview**: upcoming consultation, appointment/payment/prescription/saved-doctor summaries, and quick actions.
-- **Appointments**: filter/paginate bookings, complete pending payments via checkout redirect, cancel with a reason (refund warning for paid visits), view prescriptions, and review completed consultations.
-- **Payment history**: transaction list with details dialog, Stripe receipt link, and receipt download/print.
+- **Appointments**: filter/paginate bookings, track status with automatic refresh, join clinician-provided video consultations, complete pending payments, cancel, view prescriptions, and review completed consultations.
+- **Payment history**: transaction list with details dialog, Stripe receipt link, and PDF receipt download/print including the appointment and doctor registration details.
 - **Prescriptions**: issued prescriptions with detail dialog, download, and print.
 - **Saved specialists**: wishlist management and quick booking links.
 - **Profile settings**: update account details, password, and avatar.
@@ -45,7 +46,7 @@ This repository is the Next.js client. The Express + MongoDB API lives in the si
 ### Admin dashboard (`/dashboard/admin`)
 - **Overview**: platform totals (users, patients, verified/pending doctors, appointments, completed/cancelled, revenue/refunded), pending-verification alert, revenue trend and status charts, popular departments, top doctors, and recent appointments.
 - **Doctors**: pending verification queue with license document preview, approve/reject decisions (rejection reason required), searchable list of all doctor profiles, and activate/deactivate controls.
-- **Users**: search by name/email/phone, filter by role/status, paginate, and suspend/reactivate accounts with self-suspension protection.
+- **Users**: search by name/email/phone, filter by role/status, paginate, change account roles, and suspend/reactivate accounts with self-account protection.
 - **Departments**: create/edit departments (slug, description, icon, image URL, active state), deactivate/reactivate, and hide inactive entries from public data while retaining history.
 - **Clinics**: create/edit clinics (address, location, phone, description, image URL, optional latitude/longitude pair, active state), deactivate/reactivate.
 - **Transactions**: search by transaction/session/PaymentIntent ID, filter by payment status, and inspect linked appointment details with receipt download/print.
@@ -53,7 +54,7 @@ This repository is the Next.js client. The Express + MongoDB API lives in the si
 
 ### Cross-cutting
 - Role-protected routes via `AuthGuard`; dashboards use `?tab=` sections with Suspense boundaries for Next.js 16 requirements.
-- Single-flight refresh on `401` with SWR cache revalidation on login/logout.
+- Same-origin `/api` proxy with single-flight refresh on `401` and SWR cache revalidation on login/logout, avoiding cross-site refresh cookie restrictions.
 - Ownership and role checks are enforced server-side; UI only reflects permitted actions.
 - No `alert` / `confirm` / `prompt`; confirmations use accessible dialogs and Sonner toasts.
 - Money is displayed with `formatCurrency` from integer minor units; doctor fee inputs convert dollars to minor units.
@@ -118,7 +119,8 @@ Copy `.env.example` to `.env.local` (never commit `.env.local` or real secrets).
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Yes | Base URL of the CareSync API, default `http://localhost:4000/api` |
+| `NEXT_PUBLIC_API_URL` | Yes | Upstream API URL for the Next.js `/api` rewrite, default `http://localhost:4000/api` |
+| `NEXT_PUBLIC_SUPPORT_PHONE` | No | Real support phone number with country code, displayed when configured |
 | `NEXT_PUBLIC_SITE_URL` | No | Public site URL used for metadata/links, default `http://localhost:3000` |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | For Google sign-in | Google OAuth Web Client ID; must match the server's `GOOGLE_CLIENT_ID` |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Reserved | Present in the example env for future embedded Stripe flows; current checkout redirects to server-created Stripe Checkout sessions, so no secret or publishable client key is required |
@@ -160,16 +162,16 @@ Use any future expiry date, any CVC, and any postal code.
 
 ## Test Credentials
 
-Demo data is seeded only on the server when `ALLOW_DEMO_SEED=true` via `npm run seed`. Demo accounts use password `Demo@12345`:
+The live assignment sandbox contains clearly labeled fictional specialists and clinic data. It is intended for evaluation only. Demo accounts use password `Demo@12345`:
 
 | Role | Email | Dashboard |
 | --- | --- | --- |
 | Patient | `patient@caresync.test` | `/dashboard/patient` |
 | Doctor 1 | `doctor1@caresync.test` | `/dashboard/operator` |
 | Doctor 2 | `doctor2@caresync.test` | `/dashboard/operator` |
-| Admin | Created with `npm run create-admin` using server `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `/dashboard/admin` |
+| Admin | `admin@caresync.test` (password supplied privately to evaluators or created locally with `npm run create-admin`) | `/dashboard/admin` |
 
-Never enable demo seeding in production, and never publish real secrets or private credentials.
+For local development, seed the fixtures with `ALLOW_DEMO_SEED=true` in your local server environment and run `npm run seed`. Never use demo accounts or fictional clinicians in a real healthcare environment.
 
 ## Route Map
 

@@ -1,19 +1,24 @@
 "use client";
 
 import { useState } from "react";
+import useSWR from "swr";
 import {
   AlertTriangle,
   Headphones,
   Loader2,
+  MapPin,
+  Phone,
   Send,
   TicketCheck,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { FieldError, Input, Label, Textarea } from "@/components/ui/field";
+import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/field";
 import { apiPost } from "@/lib/api";
+import { fetcher } from "@/lib/hooks";
 import { extractErrorMessage } from "@/lib/utils";
+import type { Clinic } from "@/types";
 
 export default function ContactPage() {
   const [form, setForm] = useState({
@@ -25,6 +30,13 @@ export default function ContactPage() {
   const [error, setError] = useState("");
   const [ticketId, setTicketId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [clinicId, setClinicId] = useState("");
+  const { data: clinicData } = useSWR<{ clinics: Clinic[] }>("/clinics", fetcher);
+  const mapClinics = (clinicData?.clinics ?? []).filter((clinic) => clinic.coordinates);
+  const selectedClinic = mapClinics.find((clinic) => clinic.id === clinicId) ?? mapClinics[0];
+  const coordinates = selectedClinic?.coordinates?.coordinates;
+  const supportPhone = process.env.NEXT_PUBLIC_SUPPORT_PHONE?.trim();
+  const mapUrl = coordinates ? `https://www.openstreetmap.org/export/embed.html?bbox=${coordinates[0] - 0.015}%2C${coordinates[1] - 0.01}%2C${coordinates[0] + 0.015}%2C${coordinates[1] + 0.01}&layer=mapnik&marker=${coordinates[1]}%2C${coordinates[0]}` : null;
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -95,7 +107,7 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <div className="max-w-3xl">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <Card>
           <CardHeader>
             <CardTitle>Submit a Support Ticket</CardTitle>
@@ -177,7 +189,32 @@ export default function ContactPage() {
             </form>
           </CardContent>
         </Card>
-
+        <div className="space-y-5">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Phone className="h-5 w-5 text-brand-700" /> Support channels</CardTitle>
+              <CardDescription>For appointment and billing inquiries, use the support ticket form.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3 text-sm">
+              {supportPhone ? <a className="font-semibold text-brand-700" href={`tel:${supportPhone.replace(/[^+\d]/g, "")}`}>{supportPhone}</a> : <p className="text-slate-600">Phone support is not currently published. Our support inbox is available through the form.</p>}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><MapPin className="h-5 w-5 text-brand-700" /> Care locations</CardTitle>
+              <CardDescription>Explore the locations listed in the CareSync clinic directory.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {selectedClinic && mapUrl ? <>
+                <Label htmlFor="contact-clinic">Select a clinic</Label>
+                <Select id="contact-clinic" value={selectedClinic.id} onChange={(event) => setClinicId(event.target.value)}>{mapClinics.map((clinic) => <option key={clinic.id} value={clinic.id}>{clinic.name}</option>)}</Select>
+                <iframe title={`Map of ${selectedClinic.name}`} src={mapUrl} className="h-64 w-full rounded-xl border border-navy-100" loading="lazy" referrerPolicy="no-referrer" />
+                <p className="text-sm text-slate-600">{selectedClinic.address}</p>
+                {selectedClinic.name.includes("(Demo)") && <p className="text-xs text-slate-500">Illustrative location for assignment testing.</p>}
+              </> : <p className="text-sm text-slate-600">A map will appear when clinic locations are available.</p>}
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

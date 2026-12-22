@@ -230,10 +230,10 @@ export function PatientPayments() {
               <DialogFooter>
                 <Button
                   variant="outline"
-                  onClick={() => downloadReceipt(selected, selectedAppointment)}
+                  onClick={() => void downloadReceipt(selected, selectedAppointment).catch(() => toast.error("Could not download the PDF receipt."))}
                 >
                   <Download className="h-4 w-4" />
-                  Download receipt
+                  Download PDF receipt
                 </Button>
                 <Button
                   variant="brand"

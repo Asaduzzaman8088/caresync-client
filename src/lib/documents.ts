@@ -160,6 +160,10 @@ export function receiptToText(transaction: Transaction, appointment: Appointment
       ? `\nAppointment: ${formatDate(appointment.appointmentDate)} ${formatTime(appointment.startTime)} - ${formatTime(appointment.endTime)}`
       : "",
     appointment?.doctor ? `Doctor: Dr. ${appointment.doctor.fullName} (${appointment.doctor.specialization})` : "",
+    appointment?.doctor?.licenseNumber ? `Doctor registration: ${appointment.doctor.licenseNumber}` : "",
+    appointment ? `Appointment ID: ${appointment.id}` : "",
+    appointment ? `Consultation fee: ${formatCurrency(appointment.consultationFee, transaction.currency)}` : "",
+    appointment ? `Consultation mode: ${appointment.consultationMode}` : "",
     appointment?.patient ? `Patient: ${appointment.patient.name} (${appointment.patient.email})` : "",
     appointment?.clinic ? `Clinic: ${appointment.clinic.name}, ${appointment.clinic.address}` : "",
     "",
@@ -179,6 +183,7 @@ export function printReceipt(transaction: Transaction, appointment: Appointment 
       <div><div class="label">Payment status</div><div class="value">${escapeHtml(transaction.paymentStatus)}</div></div>
       <div><div class="label">Patient</div><div class="value">${escapeHtml(appointment?.patient?.name ?? "Patient")}</div><div>${escapeHtml(appointment?.patient?.email ?? "")}</div></div>
       <div><div class="label">Doctor</div><div class="value">${appointment?.doctor ? `Dr. ${escapeHtml(appointment.doctor.fullName)}` : "—"}</div><div>${escapeHtml(appointment?.doctor?.specialization ?? "")}</div></div>
+      <div><div class="label">Doctor registration</div><div class="value">${escapeHtml(appointment?.doctor?.licenseNumber ?? "Not provided")}</div></div>
     </div>
     ${
       appointment
@@ -194,6 +199,7 @@ export function printReceipt(transaction: Transaction, appointment: Appointment 
     <h2>Transaction details</h2>
     <table>
       <tbody>
+        <tr><th>Consultation fee</th><td>${escapeHtml(formatCurrency(appointment?.consultationFee ?? transaction.amount, transaction.currency))}</td></tr>
         <tr><th>Transaction ID</th><td>${escapeHtml(transaction.id)}</td></tr>
         <tr><th>Stripe session</th><td>${escapeHtml(transaction.stripeSessionId ?? "—")}</td></tr>
         <tr><th>Payment intent</th><td>${escapeHtml(transaction.stripePaymentIntentId ?? "—")}</td></tr>
@@ -206,10 +212,27 @@ export function printReceipt(transaction: Transaction, appointment: Appointment 
   return openPrintWindow("CareSync Receipt", body);
 }
 
-export function downloadReceipt(transaction: Transaction, appointment: Appointment | null) {
-  downloadBlob(
-    `caresync-receipt-${safeFilename(transaction.id.slice(-8))}.txt`,
-    receiptToText(transaction, appointment),
-    "text/plain;charset=utf-8",
-  );
+export async function downloadReceipt(transaction: Transaction, appointment: Appointment | null) {
+  const { jsPDF } = await import("jspdf");
+  const pdf = new jsPDF({ unit: "mm", format: "a4" });
+  pdf.setProperties({ title: "CareSync consultation receipt" });
+  pdf.setTextColor(15, 118, 110);
+  pdf.setFontSize(22);
+  pdf.text("CareSync", 18, 22);
+  pdf.setFontSize(13);
+  pdf.text("Consultation payment receipt", 18, 30);
+  pdf.setDrawColor(15, 118, 110);
+  pdf.line(18, 35, 192, 35);
+  pdf.setTextColor(15, 23, 42);
+  pdf.setFontSize(11);
+  let y = 45;
+  for (const line of receiptToText(transaction, appointment).split("\n").slice(2)) {
+    const wrapped: string[] = pdf.splitTextToSize(line, 174);
+    for (const text of wrapped) {
+      if (y > 278) { pdf.addPage(); y = 20; }
+      pdf.text(text, 18, y);
+      y += 6;
+    }
+  }
+  pdf.save(`caresync-receipt-${safeFilename(transaction.id.slice(-8))}.pdf`);
 }

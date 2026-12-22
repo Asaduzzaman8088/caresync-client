@@ -361,7 +361,7 @@ export function AdminTransactions() {
               <DialogFooter>
                 <Button
                   variant="outline"
-                  onClick={() => downloadReceipt(selected, appointment)}
+                  onClick={() => void downloadReceipt(selected, appointment).catch(() => toast.error("Could not download the PDF receipt."))}
                 >
                   <Download className="h-4 w-4" />
                   Download receipt

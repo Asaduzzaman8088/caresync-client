@@ -1,5 +1,5 @@
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") ?? "http://localhost:4000/api";
+// Next.js forwards API requests so refresh cookies belong to the frontend origin.
+export const API_URL = "/api";
 
 const TOKEN_KEY = "caresync_access_token";
 
