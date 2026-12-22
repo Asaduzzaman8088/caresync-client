@@ -23,7 +23,7 @@ declare global {
           }) => void;
           renderButton: (
             element: HTMLElement,
-            options: { theme: "outline"; size: "large"; shape: "pill"; text: "continue_with"; width: number },
+            options: { theme: "outline"; size: "medium"; shape: "pill"; text: "continue_with"; width: number },
           ) => void;
         };
       };
@@ -99,7 +99,7 @@ export function GoogleSignInButton(props: GoogleButtonProps) {
     container.replaceChildren();
     identity.renderButton(container, {
       theme: "outline",
-      size: "large",
+      size: "medium",
       shape: "pill",
       text: "continue_with",
       width: Math.min(320, container.clientWidth),
@@ -117,7 +117,7 @@ export function GoogleSignInButton(props: GoogleButtonProps) {
         onReady={renderButton}
         onError={() => setError("Google sign-in could not load. Please try again later.")}
       />
-      <div className="relative flex min-h-11 justify-center" aria-busy={busy}>
+      <div className="relative flex min-h-11 items-center justify-center" aria-busy={busy}>
         <div ref={buttonRef} className="w-full max-w-80" inert={busy} />
         {busy && (
           <div role="status" className="absolute inset-0 grid place-items-center rounded-full bg-white/90 text-xs font-medium text-navy-700">
