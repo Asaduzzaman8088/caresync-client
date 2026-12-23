@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { Input, Label, Select } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DoctorCard } from "@/components/shared/doctor-card";
+import { DepartmentSelect } from "@/components/shared/department-select";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 
@@ -191,18 +192,12 @@ function DoctorListView({ url }: { url: DoctorListUrlState }) {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="filter-department">Department</Label>
-                <Select
+                <DepartmentSelect
                   id="filter-department"
+                  departments={departments}
                   value={form.department}
-                  onChange={(event) => setForm({ ...form, department: event.target.value })}
-                >
-                  <option value="">All departments</option>
-                  {departments.map((department) => (
-                    <option key={department.id} value={department.slug}>
-                      {department.name}
-                    </option>
-                  ))}
-                </Select>
+                  onValueChange={(value) => setForm({ ...form, department: value })}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="filter-location">Location</Label>

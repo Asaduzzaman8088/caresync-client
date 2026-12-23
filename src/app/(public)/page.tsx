@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DoctorCard } from "@/components/shared/doctor-card";
+import { DepartmentSelect } from "@/components/shared/department-select";
 import { RatingStars } from "@/components/shared/rating-stars";
 
 const STEPS = [
@@ -154,7 +155,7 @@ export default function HomePage() {
               className="mt-8 rounded-2xl border border-navy-100 bg-white p-3 shadow-soft sm:p-4"
               aria-label="Search for a doctor"
             >
-              <div className="grid gap-3 md:grid-cols-[1.4fr_1fr_auto]">
+              <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(12rem,1fr)_auto] lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(12rem,1fr)_auto]">
                 <label className="relative block">
                   <span className="sr-only">Search by doctor name or specialty</span>
                   <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -165,22 +166,13 @@ export default function HomePage() {
                     className="h-12 w-full rounded-xl border border-navy-200 bg-white pl-10 pr-3 text-sm text-navy-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
                   />
                 </label>
-                <label className="block">
-                  <span className="sr-only">Choose a department</span>
-                  <select
-                    value={department}
-                    onChange={(event) => setDepartment(event.target.value)}
-                    className="h-12 w-full rounded-xl border border-navy-200 bg-white px-3 text-sm text-navy-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
-                  >
-                    <option value="">All departments</option>
-                    {departments.map((item) => (
-                      <option key={item.id} value={item.slug}>
-                        {item.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <Button type="submit" variant="brand" size="lg" className="h-12">
+                <DepartmentSelect
+                  departments={departments}
+                  value={department}
+                  onValueChange={setDepartment}
+                  className="h-12"
+                />
+                <Button type="submit" variant="brand" size="lg" className="h-12 lg:col-span-2 xl:col-span-1">
                   <Search className="h-4 w-4" />
                   Search doctors
                 </Button>
